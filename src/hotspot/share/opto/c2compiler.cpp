@@ -292,12 +292,12 @@ bool C2Compiler::is_intrinsic_supported(vmIntrinsics::ID id) {
     break;
   case vmIntrinsics::_compress_i:
   case vmIntrinsics::_compress_l:
-    if (!Matcher::match_rule_supported(Op_CompressBits)) return false;
-    break;
+    // disable because of JDK-8350896
+    return false;
   case vmIntrinsics::_expand_i:
   case vmIntrinsics::_expand_l:
-    if (!Matcher::match_rule_supported(Op_ExpandBits)) return false;
-    break;
+    // disable because of JDK-8350896
+    return false;
   case vmIntrinsics::_numberOfLeadingZeros_i:
     if (!Matcher::match_rule_supported(Op_CountLeadingZerosI)) return false;
     break;
@@ -767,7 +767,7 @@ bool C2Compiler::is_intrinsic_supported(vmIntrinsics::ID id) {
   case vmIntrinsics::_doubleToRawLongBits:
   case vmIntrinsics::_doubleToLongBits:
   case vmIntrinsics::_longBitsToDouble:
-  case vmIntrinsics::_Reference_get:
+  case vmIntrinsics::_Reference_get0:
   case vmIntrinsics::_Reference_refersTo0:
   case vmIntrinsics::_PhantomReference_refersTo0:
   case vmIntrinsics::_Reference_clear0:

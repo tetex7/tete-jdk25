@@ -235,6 +235,7 @@ final class SessionTicketExtension {
 
                 ByteBuffer aad = ByteBuffer.allocate(Integer.BYTES + 1);
                 aad.putInt(key.num).put(compressed);
+                aad.flip();
                 c.updateAAD(aad);
 
                 encrypted = c.doFinal(data);
@@ -276,10 +277,13 @@ final class SessionTicketExtension {
                 byte compressed = data.get();
                 ByteBuffer aad = ByteBuffer.allocate(Integer.BYTES + 1);
                 aad.putInt(keyID).put(compressed);
+                aad.flip();
                 c.updateAAD(aad);
 
+                // use getOutputSize to avoid a ShortBufferException
+                // from providers that require oversized buffers. See JDK-8368514.
                 ByteBuffer out = ByteBuffer.allocate(
-                        data.remaining() - GCM_TAG_LEN / 8);
+                        c.getOutputSize(data.remaining()));
                 c.doFinal(data, out);
                 out.flip();
 
@@ -291,7 +295,7 @@ final class SessionTicketExtension {
                 return out;
             } catch (Exception e) {
                 if (SSLLogger.isOn && SSLLogger.isOn("ssl,handshake")) {
-                    SSLLogger.fine("Decryption failed." + e.getMessage());
+                    SSLLogger.fine("Decryption failed." + e);
                 }
             }
 
