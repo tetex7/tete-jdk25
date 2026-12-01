@@ -1,0 +1,7 @@
+include LibCommon.gmk
+
+$(eval $(call SetupJdkLibrary, BUILD_LIBLINUX, \
+    NAME := linux, \
+))
+
+TARGETS += $(BUILD_LIBLINUX)

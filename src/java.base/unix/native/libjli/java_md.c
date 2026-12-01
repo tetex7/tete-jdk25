@@ -40,6 +40,9 @@
 
 #define JVM_DLL "libjvm.so"
 #define JAVA_DLL "libjava.so"
+#ifdef __linux__
+#define LINUX_DLL "liblinux.so"
+#endif
 #ifdef AIX
 #define LD_LIBRARY_PATH "LIBPATH"
 #else
@@ -534,6 +537,37 @@ LoadJavaVM(const char *jvmpath, InvocationFunctions *ifn)
             return JNI_FALSE;
         }
     }
+
+#ifdef __linux__
+    {
+        char jdkroot[MAXPATHLEN];
+        char linuxpath[MAXPATHLEN];
+        struct stat sb;
+        int pathlen;
+
+        if (!GetApplicationHomeFromDll(jdkroot, sizeof(jdkroot))) {
+            JLI_ReportErrorMessage(LAUNCHER_ERROR1);
+            return JNI_FALSE;
+        }
+
+        pathlen = JLI_Snprintf(linuxpath, sizeof(linuxpath), "%s/lib/%s",
+                jdkroot, LINUX_DLL);
+        if (pathlen < 0 || pathlen >= (int) sizeof(linuxpath)) {
+            JLI_ReportErrorMessage(LAUNCHER_ERROR1);
+            return JNI_FALSE;
+        }
+
+        if (stat(linuxpath, &sb) == 0) {
+            if (dlopen(linuxpath, RTLD_NOW | RTLD_GLOBAL) == NULL) {
+                JLI_ReportErrorMessage(DLL_ERROR2, linuxpath, dlerror());
+                return JNI_FALSE;
+            }
+        } else if (errno != ENOENT) {
+            JLI_ReportErrorMessage(DLL_ERROR2, linuxpath, strerror(errno));
+            return JNI_FALSE;
+        }
+    }
+#endif
 
     ifn->CreateJavaVM = (CreateJavaVM_t)
         dlsym(libjvm, "JNI_CreateJavaVM");
